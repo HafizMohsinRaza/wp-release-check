@@ -134,6 +134,8 @@ Only `archive` is required. Set `previous` to a prior ZIP path to enable compari
 | `BASE`, `SLUG`, `BUMP`, `DOWNGRADE`, `MINIMUM` | Verify the prior ZIP, keep the install path stable, bump changed releases and explain compatibility changes. |
 | `INPUT` | Check file paths, readability, size, existing output files and ZIP format. |
 
+On a terminal that cannot display every character in a plugin name or path, the text report escapes those characters. For example, an ASCII log shows `Caf\xe9` for `Café`. Use UTF-8 output to see the original text. The validation result stays the same.
+
 Exit status **0** passes, **1** indicates failed checks, and **2** indicates invalid arguments or an input/output error. With `--strict` a warning also produces status 1. A validation failure can still produce an HTML report. Input failures do not produce one.
 
 ## Scope and limits

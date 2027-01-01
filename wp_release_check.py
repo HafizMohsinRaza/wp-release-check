@@ -432,7 +432,13 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, ensure_ascii=True))
     else:
-        print("\n".join(render_text(result)))
+        text = "\n".join(render_text(result))
+        try:
+            print(text)
+        except UnicodeEncodeError:
+            # Escape only characters the output stream cannot display.
+            encoding = sys.stdout.encoding
+            print(text.encode(encoding, "backslashreplace").decode(encoding))
     return status(report, args.strict)
 
 

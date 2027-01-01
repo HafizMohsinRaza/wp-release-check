@@ -63,6 +63,25 @@ class ReleaseTests(unittest.TestCase):
         self.codes = [entry["code"] for entry in result["findings"]]
         return result
 
+    def test_text_report_on_legacy_streams(self):
+        name = "Café لاہور"
+        for encoding in ("ascii", "cp1252", "utf-8"):
+            for version, expected, status in (("1.2.0", "PASS", 0), ("2.0.0", "FAIL", 1)):
+                with self.subTest(encoding=encoding, version=version):
+                    self.bundle(php=PHP.replace("Example", name))
+                    buffer = io.BytesIO()
+                    with io.TextIOWrapper(buffer, encoding=encoding) as stream:
+                        with contextlib.redirect_stdout(stream):
+                            rc = wp.main([str(self.path), "--expect-version", version])
+                        stream.flush()
+                        output = buffer.getvalue().decode(encoding)
+                        self.assertEqual(stream.errors, "strict")
+                    self.assertEqual(rc, status)
+                    self.assertIn(name.encode(encoding, "backslashreplace").decode(encoding), output)
+                    self.assertEqual(output.splitlines()[-1], expected)
+                    if status:
+                        self.assertIn("ERROR EXPECTED", output)
+
     def test_clean_release(self):
         self.bundle()
         result = self.invoke("--wordpress-org", "--strict", "--expect-version", "1.2.0")
