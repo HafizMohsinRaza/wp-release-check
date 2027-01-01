@@ -126,7 +126,7 @@ Only `archive` is required. Set `previous` to a prior ZIP path to enable compari
 
 | Checks | What to fix |
 | --- | --- |
-| `ROOT`, `PATH`, `DUPLICATE`, `ENCRYPTED` | Use a single plugin folder, portable paths, distinct filenames and an unencrypted ZIP without symbolic links. |
+| `ROOT`, `PATH`, `DUPLICATE`, `ENCRYPTED` | Use a single plugin folder, portable paths, distinct filenames and an unencrypted ZIP without symbolic links. A file cannot also be a directory. For example, rename `assets` if the ZIP also contains `assets/icon.png`. |
 | `MAIN`, `VERSION`, `EXPECTED` | Keep exactly one plugin entry point under the plugin folder. Include Plugin Name and Version in the first 8 KiB. Match the version to your release job. |
 | `README`, `STABLE`, `TAG` | Include a readme and pin its Stable tag to the plugin version. A missing readme or unpinned tag is a warning unless `--wordpress-org` is set. A mismatched version is an error. |
 | `TESTED`, `REQUIRES`, `DOMAIN` | Check compatibility declarations and the text domain. A tested version below the WordPress minimum fails the check. |
