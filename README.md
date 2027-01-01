@@ -7,7 +7,7 @@ Check the ZIP that will reach your WordPress users. Catch a stale **Stable tag**
 
 One Python file, no installed dependencies. The checker reads ZIP metadata and bounded file headers locally. It never executes plugin PHP, extracts the archive, or contacts a WordPress site.
 
-[Check your own ZIP](#try-it) · [Share a test result](#help-test-a-real-plugin) · [Contribute a CLI version flag](https://github.com/HafizMohsinRaza/wp-release-check/issues/2)
+[Check your own ZIP](#try-it) · [Share a test result](#help-test-a-real-plugin) · [Check the tool version](#check-the-tool-version)
 
 ## Try a known failure first
 
@@ -68,6 +68,10 @@ cd wp-release-check
 python -m pip install .
 wp-release-check --help
 ```
+
+### Check the tool version
+
+Run `python wp_release_check.py --version` with the standalone script or `wp-release-check --version` after installation. Both print the checker name and version and exit with status 0 without reading a ZIP. Include that line when reporting a problem. To check the plugin's version in a ZIP, use `--expect-version`.
 
 ## Build a release
 

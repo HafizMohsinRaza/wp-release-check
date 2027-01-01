@@ -4,6 +4,9 @@ import contextlib
 import io
 import json
 import os
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -314,6 +317,25 @@ class ReleaseTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
             wp.main(["demo.zip", "--exclude", "tests"])
         self.assertEqual(exc.exception.code, 2)
+
+    def test_standalone_version_matches_package(self):
+        # Read the project's static version without requiring tomllib on Python 3.10.
+        metadata = Path(__file__).with_name("pyproject.toml").read_text(encoding="utf8")
+        project = metadata.split("[project]", 1)[1].split("\n[", 1)[0]
+        version = re.search(r'^version\s*=\s*"([^"]+)"', project, re.MULTILINE)
+        self.assertIsNotNone(version)
+
+        standalone = self.root / "standalone"
+        standalone.mkdir()
+        script = standalone / "wp_release_check.py"
+        script.write_bytes(Path(wp.__file__).read_bytes())
+        result = subprocess.run(
+            [sys.executable, "-I", "-S", script.name, "--version"],
+            cwd=standalone, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, f"wp-release-check {version[1]}\n")
+        self.assertEqual(result.stderr, "")
 
     def test_text_mode(self):
         self.bundle()

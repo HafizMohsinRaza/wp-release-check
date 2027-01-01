@@ -12,6 +12,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
+TOOL_VERSION = "0.2.0"
 HEADER_BYTES = 8192
 README_BYTES = 65536
 MAX_ROOT_PHP = 256
@@ -390,6 +391,8 @@ code{{color:#254f76;background:#edf4fb;padding:.2rem}}strong{{margin-right:.6rem
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"wp-release-check {TOOL_VERSION}",
+                        help="Show the checker version and exit")
     parser.add_argument("zip", type=Path, help="Plugin ZIP to check, or a new ZIP to create")
     parser.add_argument("--build", type=Path, metavar="DIR", help="Build a ZIP from a plugin folder")
     parser.add_argument("--exclude", metavar="PATH", action="append", default=[],
