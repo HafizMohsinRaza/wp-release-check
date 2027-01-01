@@ -64,7 +64,7 @@ class Report:
 
 def inspect_layout(archive, report):
     files = {}
-    seen = set()
+    seen = {}
     roots = set()
     for entry in archive.infolist():
         name = entry.filename
@@ -82,7 +82,7 @@ def inspect_layout(archive, report):
         if normalized in seen:
             report.error("DUPLICATE", f"Remove duplicate or case-colliding entry {name!r}.")
             return None
-        seen.add(normalized)
+        seen[normalized] = entry
         roots.add(parts[0])
         if entry.is_dir():
             continue
@@ -93,6 +93,16 @@ def inspect_layout(archive, report):
     if len(roots) != 1 or not files:
         report.error("ROOT", "Expected exactly one nonempty plugin folder.")
         return None
+
+    # ZIPs can omit directory entries. Check parents after reading all members
+    # so a conflicting file is caught regardless of archive order.
+    for path in seen:
+        parent = path.rpartition("/")[0]
+        while parent:
+            if parent in seen and not seen[parent].is_dir():
+                report.error("DUPLICATE", f"File {seen[parent].filename!r} is also used as a directory.")
+                return None
+            parent = parent.rpartition("/")[0]
     return roots.pop(), files
 
 
