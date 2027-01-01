@@ -113,6 +113,21 @@ class ReleaseTests(unittest.TestCase):
                 self.invoke(code=1)
                 self.assertIn(code, self.codes)
 
+    def test_file_cannot_also_be_a_directory(self):
+        for child in ("demo/assets/icon.png", "demo/Assets/css/site.css", "demo/assets/icons/"):
+            for paths in (("demo/assets", child), (child, "demo/assets")):
+                with self.subTest(paths=paths):
+                    self.bundle(extras=dict.fromkeys(paths, ""))
+                    self.invoke(code=1)
+                    self.assertEqual(self.codes, ["DUPLICATE"])
+
+    def test_related_paths_can_share_a_directory(self):
+        self.bundle(extras={"demo/assets": "", "demo/assets.css": "",
+                            "demo/assets-old/": "", "demo/assets-old/icon.png": "",
+                            "demo/assets-old/css/site.css": ""})
+        self.invoke("--strict")
+        self.assertEqual(self.codes, [])
+
     def test_empty(self):
         self.bundle(None, None)
         self.invoke(code=1)
